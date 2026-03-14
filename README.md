@@ -1,36 +1,142 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ITPEC IP Reviewer
+
+A local-first reviewer website for students preparing for the ITPEC IT Passport (IP) Examination.
+
+The app is built with Next.js and focuses on repeated practice, randomized exam sets, topic review, mock exams, and progress tracking. It currently uses a generated question bank based on topic definitions inside the project and includes a JSON answer-key export for validation.
+
+## Features
+
+- Practice mode with one question at a time
+- Hidden answers until submit, show-answer, or review mode
+- Randomized 30-question exam mode
+- 100-question mock exam simulation
+- Topic review with explanations and traps
+- Study roadmap and analytics views
+- Local progress persistence with `localStorage`
+- Exportable JSON answer key for the generated question bank
+
+## Stack
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS v4
+
+## Project Structure
+
+```text
+app/
+  components/reviewer/
+    QuestionCard.tsx
+    ui.tsx
+    sections/
+      AnalyticsSection.tsx
+      DashboardSection.tsx
+      ExamSection.tsx
+      HomeSection.tsx
+      MockSection.tsx
+      PracticeSection.tsx
+      RoadmapSection.tsx
+      TopicsSection.tsx
+  data/
+    reviewer-data.ts
+  lib/reviewer/
+    session.ts
+    storage.ts
+    types.ts
+  layout.tsx
+  page.tsx
+  reviewer-app.tsx
+
+generated/
+  answer-key.json
+
+scripts/
+  export-answer-key.mjs
+
+ip-exam-questionnaire/
+  2024A_IP/
+  2024S_IP/
+  2025A_IP/
+  2025S_IP/
+```
+
+## Where The Questions Live
+
+The source for the generated reviewer questions is:
+
+- `app/data/reviewer-data.ts`
+
+Important exports in that file:
+
+- `topicDefinitions`: seed concepts per topic
+- `questionBank`: the generated question bank used by the app
+- `topicFrequencyTable`: topic ranking metadata shown in the UI
+
+The app currently uses the generated `questionBank` directly. The bundled PDFs in `ip-exam-questionnaire/` are not currently parsed into live questions.
+
+## Where The Answers Live
+
+Each question in `questionBank` contains:
+
+- `options`
+- `answerIndex`
+- `explanation`
+
+For easier review outside the app, a JSON answer key is generated at:
+
+- `generated/answer-key.json`
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies if needed:
+
+```bash
+npm install
+```
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Validation Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Lint:
 
-## Learn More
+```bash
+npm run lint
+```
 
-To learn more about Next.js, take a look at the following resources:
+Type check:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npx tsc --noEmit
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Export The Answer Key
 
-## Deploy on Vercel
+Regenerate the JSON answer key from the live question bank:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+node --experimental-strip-types scripts/export-answer-key.mjs
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This writes:
+
+- `generated/answer-key.json`
+
+## Current Limitations
+
+- The question bank is generated from local topic definitions and is not yet officially validated against extracted ITPEC answer keys.
+- The bundled exam PDFs are included in the repo but are not currently parsed into the reviewer flow.
+- In this environment, `npm run build` compiles successfully and then fails with a local `spawn EPERM` process restriction during Next.js build finalization. Lint and TypeScript checks pass.
+
+## Notes
+
+- The upload feature was intentionally removed from the app UI.
+- Progress data is stored locally in the browser.
+- Answer order is randomized at session time, so the exported answer key reflects the base question-bank order, not the per-session shuffled UI order.
